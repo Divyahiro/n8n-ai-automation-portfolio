@@ -13,7 +13,7 @@ Configured to check REST API endpoints every 5 minutes, evaluate HTTP status cod
 Schedule Trigger (Cron), HTTP Request, Function (JavaScript), Switch, No Operation, Slack.
 
 ## Remaining Steps
-* `[Edit as needed]` Verify Slack alert delivery for both `Critical` and `Warning` branches and confirm scheduled 5-minute polling.
+* Verify Slack alert delivery for both `Critical` and `Warning` branches and confirm scheduled 5-minute polling.
 * Optionally add Google Sheets logging to track historical uptime checks.
 
 ![API Monitoring and Alerting canvas (in-progress layout)](./screenshot.png)
