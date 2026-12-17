@@ -1,0 +1,274 @@
+{
+  "name": "My workflow 9 API Health Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a21795a1-15bf-46a6-9ab7-5048b0560a41",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://httpbin.org/status/200",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "76847573-84e4-4ed4-85f0-d7f8d4fb2836",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $input.item.json;\nconst statusCode = $input.item.statusCode || 200;\nconst responseTime = $input.item.responseTimeMs || 0;\n\n// Check if the API is healthy (status 200-299)\nconst isHealthy = statusCode >= 200 && statusCode < 300;\n\n// If response time exceeds 2 seconds, consider it slow\nconst isSlow = responseTime > 2000;\n\nreturn [{\n  json: {\n    isHealthy: isHealthy,\n    isSlow: isSlow,\n    statusCode: statusCode,\n    responseTime: responseTime,\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "78f2ce11-351e-4be9-8e1d-7469e5cb89f8",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={ $json.isHealthy }",
+                    "rightValue": "true",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "ad273ad7-da62-40bc-8a46-a91b1f378292"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "938209b6-c1dc-4ab8-8971-4c215a85e87d",
+                    "leftValue": "={ $json.isHealthy }",
+                    "rightValue": "false",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "164d165b-bf08-40b9-9e13-53cb5acbbe67",
+                    "leftValue": "={ $json.isSlow }",
+                    "rightValue": "true",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        640,
+        -16
+      ],
+      "id": "8329e2dc-09f5-4593-a3e4-86386d8098ce",
+      "name": "Switch"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        832,
+        -112
+      ],
+      "id": "566357f9-0095-470c-a410-988fc1940be7",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#alerts",
+          "mode": "name"
+        },
+        "text": "=🚨 ALERT: API is DOWN! Status code: {{ $json.statusCode }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        832,
+        0
+      ],
+      "id": "e91fd9c6-9dc6-45b7-adff-437f3b6eebfa",
+      "name": "Send a message",
+      "webhookId": "9ac1a045-4d11-4928-8db1-461f4f39f28d",
+      "credentials": {
+        "slackApi": {
+          "id": "WusiNfVqSaGuLnsV",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#alerts",
+          "mode": "name"
+        },
+        "text": "=⚠️ WARNING: API is SLOW! Response time: {{ $json.responseTime }}ms",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        832,
+        128
+      ],
+      "id": "52e1bcc5-776b-4f9e-b959-71f8ca22187b",
+      "name": "Send a message1",
+      "webhookId": "5cdeec0b-0651-4950-90ee-be256635691d",
+      "credentials": {
+        "slackApi": {
+          "id": "WusiNfVqSaGuLnsV",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "bed301a4-1d67-4d97-b09b-6aea5c22841e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "88ccf676d9aec16305c6352df17b08b08c3f5d3da881bbc002250afc161f9814"
+  },
+  "nodeGroups": [],
+  "id": "0wsGaBiiYVuAmdYc",
+  "tags": []
+}
