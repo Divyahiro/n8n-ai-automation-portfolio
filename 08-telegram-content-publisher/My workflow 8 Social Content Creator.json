@@ -1,0 +1,159 @@
+{
+  "name": "My workflow 8 Social Content Creator",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "3712c851-80dd-4e54-89a2-6c3106702b1e",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "f4f7db7f-ffe7-48de-928c-1f7f38ad7a09",
+      "name": "Webhook",
+      "webhookId": "3712c851-80dd-4e54-89a2-6c3106702b1e"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={$json.body.topic}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a creative social media content writer. Generate exactly 3 short, engaging tweets (max 280 characters each) about the given topic. Do not ask for clarification. Do not respond with anything other than the 3 tweets. Format each tweet on a new line."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        384,
+        0
+      ],
+      "id": "ea41d241-e25e-4fe5-8fa0-1c284c30709f",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        640,
+        0
+      ],
+      "id": "a974963c-0c92-4913-99b2-83f3e65e6522",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "dMzo8GLLQjCymZrb",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the content from the Basic LLM Chain node\nconst data = $input.item.json;\n\n// Try different possible field names\nlet content = data.content || data.text || data.output || JSON.stringify(data);\n\n// If content is still empty, return an error\nif (!content || content === '{}') {\n  return [{\n    json: {\n      error: \"No content received from AI node\"\n    }\n  }];\n}\n\n// Split by newlines and filter out empty lines\nconst tweets = content.split('\\n').filter(line => line.trim() !== '');\n\n// If no tweets found, return error\nif (tweets.length === 0) {\n  return [{\n    json: {\n      error: \"No tweets found in AI response\",\n      raw: content\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    tweets: tweets\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        768,
+        0
+      ],
+      "id": "7745fcd0-8dac-4ff3-a01d-1d53e5c0a26e",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "chatId": "741442287",
+        "text": "={{ $json.tweets.join('\\n') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        976,
+        0
+      ],
+      "id": "d4272a86-10e4-44a9-bbcf-6608b05ba7ea",
+      "name": "Send a text message",
+      "webhookId": "a53bc820-0fff-4ed8-87e6-1584b754520e",
+      "credentials": {
+        "telegramApi": {
+          "id": "02sGSSdc4N6Ezxc4",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "4b77ae5d-86bb-43d2-aa42-88f700e9d5ed",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "88ccf676d9aec16305c6352df17b08b08c3f5d3da881bbc002250afc161f9814"
+  },
+  "nodeGroups": [],
+  "id": "H7D6CBCGaOtt9blT",
+  "tags": []
+}
