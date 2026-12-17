@@ -1,0 +1,81 @@
+{
+  "name": "My workflow 6 RAG Knowledge Base Builder",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ec18f94d-c4cc-4f77-9589-b70d0e84b8e5",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/home/node/.n8n-files/n8n_workflow_rltd.pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "2a55d03b-57a5-4d9e-94c7-1170d99fe089",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "additionalOptions": {}
+      },
+      "type": "n8n-nodes-pdf-parse.pdfParse",
+      "typeVersion": 1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "1caf7c8b-cd1e-4272-a934-a3f572f04c94",
+      "name": "PDF Parse"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "PDF Parse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "17222c1d-8fa2-4e69-b795-902c8f7a629d",
+  "meta": {
+    "instanceId": "88ccf676d9aec16305c6352df17b08b08c3f5d3da881bbc002250afc161f9814"
+  },
+  "nodeGroups": [],
+  "id": "n8Xf6yqee3snFhWb",
+  "tags": []
+}
