@@ -13,7 +13,7 @@ Designed to turn raw meeting transcripts into concise summaries and structured a
 Webhook, Groq Chat Model (`llama-3.3-70b-versatile` / `llama-3.1-8b-instant`), Function (JavaScript), Google Sheets, Structured Prompt Engineering.
 
 ## Remaining Steps
-* `[Edit as needed]` Finish end-to-end webhook testing and verify timestamped row mapping in Google Sheets.
+* Finish end-to-end webhook testing and verify timestamped row mapping in Google Sheets.
 * Add error handling for transcripts where the LLM returns malformed JSON or no action items.
 
 ![Meeting Minutes Extractor canvas (in-progress layout)](./screenshot.png)
