@@ -1,0 +1,211 @@
+{
+  "name": "My workflow 7 Meeting Minutes Extractor",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "b6df2c3f-5cbf-40b8-b5c3-449e33069d6d",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "daef560e-4a24-480f-91ac-8294b68bd4a8",
+      "name": "Webhook",
+      "webhookId": "b6df2c3f-5cbf-40b8-b5c3-449e33069d6d"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.body.transcript }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You are a meeting summarizer. Extract the following from the meeting transcript: 1. A brief summary (max 3 sentences). 2. A list of action items (tasks). 3. For each action item, identify the person responsible (Assignee).  Format your response exactly like this JSON: {   \"summary\": \"...\",   \"action_items\": [     { \"task\": \"...\", \"assignee\": \"...\" }   ] }"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        416,
+        0
+      ],
+      "id": "c181515b-00ec-4955-9f21-822b64fd35c4",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        656,
+        0
+      ],
+      "id": "604a19a6-d005-41bc-8605-7d46b186755f",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "dMzo8GLLQjCymZrb",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the data from the Basic LLM Chain node\nconst data = $input.item.json;\n\n// Try to find the content in different possible places\nlet responseText = data.content || data.output || data.text || JSON.stringify(data);\n\n// If responseText is empty, throw an error\nif (!responseText || responseText === '{}') {\n  return [{\n    json: {\n      error: \"No content received from AI node\"\n    }\n  }];\n}\n\n// Extract JSON from the response\nconst jsonMatch = responseText.match(/\\{[\\s\\S]*\\}/);\nif (jsonMatch) {\n  try {\n    const parsedData = JSON.parse(jsonMatch[0]);\n    return [{\n      json: {\n        summary: parsedData.summary || \"No summary found\",\n        action_items: parsedData.action_items || []\n      }\n    }];\n  } catch (e) {\n    return [{\n      json: {\n        error: \"Failed to parse JSON: \" + e.message,\n        raw: responseText\n      }\n    }];\n  }\n} else {\n  return [{\n    json: {\n      error: \"No JSON found in AI response\",\n      raw: responseText\n    }\n  }];\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        768,
+        0
+      ],
+      "id": "7eb11f17-bdd4-4e18-9c20-0e36d8e71179",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1vvatN7jq-saoHnpHzmj3iHi42ZLJ2NpRWAelZXvLuhQ",
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vvatN7jq-saoHnpHzmj3iHi42ZLJ2NpRWAelZXvLuhQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1vvatN7jq-saoHnpHzmj3iHi42ZLJ2NpRWAelZXvLuhQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Summary": "={{ $json.summary }}",
+            "Action Items": "={{ JSON.stringify($json.action_items) }}",
+            "Timestamp": "={{ $now.format('yyyy-MM-dd HH:mm:ss') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Action Items",
+              "displayName": "Action Items",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        976,
+        0
+      ],
+      "id": "12cf541e-6f0b-438f-8cc4-9b38f93fcf82",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ltfESX3UtTD74xPm",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "2b96ff42-fdfd-473d-afd3-621c7c653fa0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "88ccf676d9aec16305c6352df17b08b08c3f5d3da881bbc002250afc161f9814"
+  },
+  "nodeGroups": [],
+  "id": "V8J96ABXpj9cGcKB",
+  "tags": []
+}
