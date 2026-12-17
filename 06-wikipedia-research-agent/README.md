@@ -13,7 +13,7 @@ Prototype tool-calling AI agent designed to accept dynamic factual queries via w
 Webhook, AI Agent (autonomous tool-calling), Wikipedia Tool, Respond to Webhook, `[Groq / OpenAI LLM]`.
 
 ## Remaining Steps
-* `[Edit as needed]` Complete live webhook query testing across single- and multi-step Wikipedia lookups.
+* Complete live webhook query testing across single- and multi-step Wikipedia lookups.
 * Verify JSON formatting and fallback responses when queries return empty or ambiguous matches.
 
 ![Wikipedia research agent canvas (in-progress layout)](./screenshot.png)
