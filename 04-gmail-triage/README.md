@@ -13,7 +13,7 @@ Designed to monitor an inbox for incoming emails, classify them into `Finance`, 
 Gmail Trigger & Gmail Action (OAuth 2.0), Groq Chat Model, Switch, Slack.
 
 ## Remaining Steps
-* `[Edit as needed]` Complete Gmail OAuth and Slack channel authorization in n8n.
+* Complete Gmail OAuth and Slack channel authorization in n8n.
 * Run live inbox tests for all three branches and add retry logic for API rate limits.
 
 ![Gmail Triage canvas (in-progress layout)](./screenshot.png)
