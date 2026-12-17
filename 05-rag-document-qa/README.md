@@ -14,7 +14,7 @@ Two-pipeline Retrieval-Augmented Generation (RAG) prototype designed to chunk lo
 Read Binary File, Read PDF, Recursive Character Text Splitter, Embeddings Ollama (`all-minilm`), Pinecone Vector Store, AI Agent (Groq), Webhook, Respond to Webhook.
 
 ## Remaining Steps
-* `[Edit as needed]` Complete Docker volume mounting for local PDF access and verify Ollama (`all-minilm`) connectivity.
+* Complete Docker volume mounting for local PDF access and verify Ollama (`all-minilm`) connectivity.
 * Configure Pinecone index credentials and test both indexing and live query webhook responses.
 
 ![RAG document Q&A canvas (in-progress layout)](./screenshot.png)
