@@ -1,0 +1,143 @@
+{
+  "name": "My workflow 4",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "8ddd3688-92eb-4521-bc43-a0ebc04ad544",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ef873da4-73f4-4fe5-8441-d38b61e71d82",
+      "name": "Webhook",
+      "webhookId": "8ddd3688-92eb-4521-bc43-a0ebc04ad544"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Who won the Cricket World Cup 2023?",
+        "options": {
+          "systemMessage": "You are a helpful assistant. Always base your answers on current, verifiable facts. When you don't know something, look it up. Keep responses concise."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "95dc1316-3b39-453e-89a0-7f2ddee6fac6",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        368,
+        224
+      ],
+      "id": "ff1b4429-2750-411a-a901-e421244e35bd",
+      "name": "Wikipedia"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        576,
+        0
+      ],
+      "id": "4a0ff20c-b2c6-43b8-945a-31b5f8892492",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        240,
+        224
+      ],
+      "id": "6b1adcbe-c55b-4030-a3ff-1bd600cd950a",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "dMzo8GLLQjCymZrb",
+          "name": "Groq account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "3c45cd3e-cd30-4bea-a4f7-698645320e33",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "88ccf676d9aec16305c6352df17b08b08c3f5d3da881bbc002250afc161f9814"
+  },
+  "nodeGroups": [],
+  "id": "h9ibbPTw4Ib9gZqS",
+  "tags": []
+}
