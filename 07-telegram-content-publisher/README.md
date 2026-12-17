@@ -13,7 +13,7 @@ Prototype content automation workflow designed to accept a topic via webhook, ge
 Webhook, Groq Chat Model (`llama-3.3-70b-versatile` / `llama-3.1-8b-instant`), Function (JavaScript), Split Out, Telegram Node.
 
 ## Remaining Steps
-* `[Edit as needed]` Connect a production Telegram Bot token and target chat/channel ID.
+* Connect a production Telegram Bot token and target chat/channel ID.
 * Test `Split Out` formatting across multi-line outputs and add safeguards for message-length limits.
 
 ![Telegram content publisher canvas (in-progress layout)](./screenshot.png)
